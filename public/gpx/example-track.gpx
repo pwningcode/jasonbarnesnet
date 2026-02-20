@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="example"
+  xmlns="http://www.topografix.com/GPX/1/1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+
+  <wpt lat="45.37250" lon="-121.69600">
+    <ele>1700</ele>
+    <name>Trailhead Parking</name>
+  </wpt>
+  <wpt lat="45.37520" lon="-121.69200">
+    <ele>1920</ele>
+    <name>Meadow Viewpoint</name>
+  </wpt>
+  <wpt lat="45.37800" lon="-121.68900">
+    <ele>2100</ele>
+    <name>Summit</name>
+  </wpt>
+
+  <trk>
+    <name>Example Ridge Trail</name>
+    <trkseg>
+      <trkpt lat="45.37250" lon="-121.69600"><ele>1700</ele></trkpt>
+      <trkpt lat="45.37280" lon="-121.69550"><ele>1720</ele></trkpt>
+      <trkpt lat="45.37320" lon="-121.69480"><ele>1750</ele></trkpt>
+      <trkpt lat="45.37360" lon="-121.69420"><ele>1780</ele></trkpt>
+      <trkpt lat="45.37400" lon="-121.69350"><ele>1820</ele></trkpt>
+      <trkpt lat="45.37440" lon="-121.69300"><ele>1850</ele></trkpt>
+      <trkpt lat="45.37480" lon="-121.69250"><ele>1890</ele></trkpt>
+      <trkpt lat="45.37520" lon="-121.69200"><ele>1920</ele></trkpt>
+      <trkpt lat="45.37560" lon="-121.69150"><ele>1940</ele></trkpt>
+      <trkpt lat="45.37600" lon="-121.69100"><ele>1970</ele></trkpt>
+      <trkpt lat="45.37640" lon="-121.69050"><ele>2000</ele></trkpt>
+      <trkpt lat="45.37680" lon="-121.69000"><ele>2030</ele></trkpt>
+      <trkpt lat="45.37720" lon="-121.68950"><ele>2060</ele></trkpt>
+      <trkpt lat="45.37760" lon="-121.68920"><ele>2080</ele></trkpt>
+      <trkpt lat="45.37800" lon="-121.68900"><ele>2100</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

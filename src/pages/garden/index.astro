@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import ListingLayout from '../../layouts/ListingLayout.astro';
+import ContentCard from '../../components/ContentCard.astro';
+import JsonLd from '../../components/JsonLd.astro';
+
+const base = import.meta.env.BASE_URL;
+
+const allGarden = await getCollection('garden', ({ data }) => {
+  return import.meta.env.PROD ? data.draft !== true : true;
+});
+
+const sortedGarden = allGarden.sort(
+  (a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf()
+);
+
+const categories = ['vegetables', 'herbs', 'fruit', 'flowers', 'trees', 'soil', 'planning', 'techniques'];
+---
+
+<JsonLd data={{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Garden",
+  "description": "Growing guides, soil tips, and seasonal planning.",
+  "url": "https://jasonbarnes.net/garden/",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": sortedGarden.map((entry, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `https://jasonbarnes.net/garden/${entry.id}/`,
+      "name": entry.data.title,
+    })),
+  },
+}} />
+
+<ListingLayout
+  title="Garden"
+  description="Growing guides, soil tips, and seasonal planning."
+  categories={categories}
+  baseUrl={`${base}garden/`}
+  breadcrumbs={[{ label: 'Garden' }]}
+>
+  {sortedGarden.map((entry) => (
+    <ContentCard
+      title={entry.data.title}
+      description={entry.data.description}
+      date={entry.data.publishedDate}
+      tags={entry.data.tags}
+      category={entry.data.category}
+      href={`${base}garden/${entry.id}/`}
+    />
+  ))}
+</ListingLayout>

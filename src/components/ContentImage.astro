@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+const { src, alt, caption } = Astro.props;
+---
+<figure class="my-6">
+  <Image
+    src={src}
+    alt={alt}
+    widths={[400, 800, 1200]}
+    sizes="(max-width: 768px) 100vw, 800px"
+    class="rounded-lg"
+    loading="lazy"
+    decoding="async"
+  />
+  {caption && (
+    <figcaption class="mt-2 text-center text-sm text-obsidian-500 dark:text-obsidian-400">
+      {caption}
+    </figcaption>
+  )}
+</figure>

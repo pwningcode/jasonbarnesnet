@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.temp/
+
+# Generated assets (rebuilt during CI)
+public/icons/
+public/og-default.png
+public/og-default.webp
+public/banner-twitter.png
+public/banner-wide.webp

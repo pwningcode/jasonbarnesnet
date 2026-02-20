@@ -1,0 +1,35 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CategoryNav from '../components/CategoryNav.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  categories: string[];
+  activeCategory?: string;
+  baseUrl: string;
+  breadcrumbs: { label: string; href?: string }[];
+}
+
+const { title, description, categories, activeCategory, baseUrl, breadcrumbs } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <Breadcrumbs items={breadcrumbs} />
+
+  <header class="mb-8">
+    <h1 class="text-3xl font-bold text-obsidian-800 dark:text-obsidian-100 mb-2">
+      {title}
+    </h1>
+    <p class="text-obsidian-500 dark:text-obsidian-400">
+      {description}
+    </p>
+  </header>
+
+  <CategoryNav categories={categories} activeCategory={activeCategory} baseUrl={baseUrl} />
+
+  <div class="grid gap-6 sm:grid-cols-2">
+    <slot />
+  </div>
+</BaseLayout>

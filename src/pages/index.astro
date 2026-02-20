@@ -1,0 +1,130 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentCard from '../components/ContentCard.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import TagList from '../components/TagList.astro';
+
+const base = import.meta.env.BASE_URL;
+
+const collectionNames = ['recipes', 'hiking', 'garden', 'guides', 'music'] as const;
+
+const [recipes, hiking, garden, guides, music] = await Promise.all([
+  getCollection('recipes', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+  getCollection('hiking', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+  getCollection('garden', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+  getCollection('guides', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+  getCollection('music', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+]);
+
+// Merge all entries with their collection name
+const allEntries = [
+  ...recipes.map((e) => ({ ...e, _collection: 'recipes' as const })),
+  ...hiking.map((e) => ({ ...e, _collection: 'hiking' as const })),
+  ...garden.map((e) => ({ ...e, _collection: 'garden' as const })),
+  ...guides.map((e) => ({ ...e, _collection: 'guides' as const })),
+  ...music.map((e) => ({ ...e, _collection: 'music' as const })),
+];
+
+const recentPosts = allEntries
+  .sort((a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf())
+  .slice(0, 8);
+
+function getCategory(entry: (typeof allEntries)[number]): string {
+  if (entry._collection === 'hiking') return entry.data.difficulty || 'moderate';
+  return entry.data.category;
+}
+
+const collectionCards = [
+  {
+    title: 'Recipes',
+    description: 'Food, soap, household products, and preservation techniques.',
+    href: `${base}recipes/`,
+    tags: [...new Set(recipes.flatMap(e => e.data.tags))].sort(),
+  },
+  {
+    title: 'Hiking',
+    description: 'Trail reports, backpacking trips, and outdoor adventures.',
+    href: `${base}hiking/`,
+    tags: [...new Set(hiking.flatMap(e => e.data.tags))].sort(),
+  },
+  {
+    title: 'Garden',
+    description: 'Growing guides, soil tips, and seasonal planning.',
+    href: `${base}garden/`,
+    tags: [...new Set(garden.flatMap(e => e.data.tags))].sort(),
+  },
+  {
+    title: 'Guides',
+    description: 'Tech how-tos, self-sufficiency, and general reference.',
+    href: `${base}guides/`,
+    tags: [...new Set(guides.flatMap(e => e.data.tags))].sort(),
+  },
+  {
+    title: 'Music',
+    description: 'Drumming patterns, practice guides, and performance notes.',
+    href: `${base}music/`,
+    tags: [...new Set(music.flatMap(e => e.data.tags))].sort(),
+  },
+];
+---
+
+<BaseLayout title="Home">
+  <!-- Hero -->
+  <section class="py-12 text-center">
+    <h1 class="text-4xl font-bold text-obsidian-800 dark:text-obsidian-100 mb-4">
+      Jason's Field Notes
+    </h1>
+    <p class="text-lg text-obsidian-500 dark:text-obsidian-400 max-w-2xl mx-auto">
+      A personal knowledge base — recipes, trail reports, gardening notes, and how-to guides.
+    </p>
+  </section>
+
+  <!-- Recent Posts -->
+  {recentPosts.length > 0 && (
+    <section class="mb-16">
+      <h2 class="text-2xl font-semibold text-obsidian-800 dark:text-obsidian-100 mb-6">
+        Recent Posts
+      </h2>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {recentPosts.map((entry) => (
+          <ContentCard
+            title={entry.data.title}
+            description={entry.data.description}
+            date={entry.data.publishedDate}
+            tags={entry.data.tags}
+            category={getCategory(entry)}
+            href={`${base}${entry._collection}/${entry.id}/`}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Collections -->
+  <section>
+    <h2 class="text-2xl font-semibold text-obsidian-800 dark:text-obsidian-100 mb-6">
+      Collections
+    </h2>
+    <div class="grid gap-6 sm:grid-cols-2">
+      {collectionCards.map((col) => (
+        <div class="group rounded-xl bg-white p-6 shadow-sm transition hover:shadow-md dark:bg-obsidian-700/50">
+          <h3 class="text-lg font-semibold">
+            <a
+              href={col.href}
+              class="text-obsidian-800 group-hover:text-primary dark:text-obsidian-100 dark:group-hover:text-violet-400 transition-colors"
+            >
+              {col.title}
+            </a>
+          </h3>
+          <p class="mt-1 mb-3 text-sm text-obsidian-500 dark:text-obsidian-400">
+            {col.description}
+          </p>
+          {col.tags.length > 0 && (
+            <TagList tags={col.tags} size="sm" />
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import ListingLayout from '../../layouts/ListingLayout.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import JsonLd from '../../components/JsonLd.astro';
+
+const base = import.meta.env.BASE_URL;
+
+const allRecipes = await getCollection('recipes', ({ data }) => {
+  return import.meta.env.PROD ? data.draft !== true : true;
+});
+
+const sortedRecipes = allRecipes.sort(
+  (a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf()
+);
+
+const categories = ['food', 'soap-detergent', 'household', 'preservation'];
+---
+
+<JsonLd data={{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Recipes",
+  "description": "Food, soap, household products, and preservation techniques.",
+  "url": "https://jasonbarnes.net/recipes/",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": sortedRecipes.map((entry, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `https://jasonbarnes.net/recipes/${entry.id}/`,
+      "name": entry.data.title,
+    })),
+  },
+}} />
+
+<ListingLayout
+  title="Recipes"
+  description="Food, soap, household products, and preservation techniques."
+  categories={categories}
+  baseUrl={`${base}recipes/`}
+  breadcrumbs={[{ label: 'Recipes' }]}
+>
+  {sortedRecipes.map((recipe) => (
+    <RecipeCard
+      title={recipe.data.title}
+      description={recipe.data.description}
+      date={recipe.data.publishedDate}
+      tags={recipe.data.tags}
+      category={recipe.data.category}
+      href={`${base}recipes/${recipe.id}/`}
+      prepTime={recipe.data.prepTime}
+      cookTime={recipe.data.cookTime}
+      yield={recipe.data.yield}
+    />
+  ))}
+</ListingLayout>

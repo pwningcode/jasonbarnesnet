@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Offline | Jason's Field Notes</title>
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box}
+      body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;background:#f8f8fc;color:#3d3d4e}
+      header{position:sticky;top:0;border-bottom:1px solid #e5e5ea;background:rgba(248,248,252,.95);backdrop-filter:blur(8px);padding:.75rem 1rem}
+      header a{font-size:1.125rem;font-weight:700;color:#7c3aed;text-decoration:none}
+      main{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;text-align:center}
+      .content{max-width:28rem}
+      h1{font-size:1.875rem;font-weight:700;color:#2d2d3a;margin-bottom:.75rem}
+      p{color:#6b6b7b;margin-bottom:1.5rem;line-height:1.6}
+      .links{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+      .links a{display:inline-block;padding:.5rem 1rem;border-radius:.5rem;background:#f3f0ff;color:#7c3aed;text-decoration:none;font-size:.875rem;font-weight:500;transition:background .15s}
+      .links a:hover{background:#ede9fe}
+      footer{border-top:1px solid #e5e5ea;background:#f0f0f5;padding:1.5rem 1rem;text-align:center;font-size:.875rem;color:#6b6b7b}
+      @media(prefers-color-scheme:dark){
+        body{background:#1e1e2e;color:#c5c5d2}
+        header{border-color:#3d3d4e;background:rgba(30,30,46,.95)}
+        h1{color:#e5e5ea}
+        p{color:#9b9bab}
+        .links a{background:#2d2d3a;color:#a78bfa}
+        .links a:hover{background:#3d3d4e}
+        footer{border-color:#3d3d4e;background:#16161e;color:#9b9bab}
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/">Jason's Field Notes</a>
+    </header>
+    <main>
+      <div class="content">
+        <h1>You're offline</h1>
+        <p>It looks like you've lost your internet connection. Previously visited pages may still be available from the cache.</p>
+        <div class="links">
+          <a href="/">Home</a>
+          <a href="/recipes/">Recipes</a>
+          <a href="/hiking/">Hiking</a>
+          <a href="/garden/">Garden</a>
+          <a href="/guides/">Guides</a>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <p>Jason's Field Notes</p>
+    </footer>
+  </body>
+</html>

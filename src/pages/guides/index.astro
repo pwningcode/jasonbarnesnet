@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import ListingLayout from '../../layouts/ListingLayout.astro';
+import ContentCard from '../../components/ContentCard.astro';
+import JsonLd from '../../components/JsonLd.astro';
+
+const base = import.meta.env.BASE_URL;
+
+const allGuides = await getCollection('guides', ({ data }) => {
+  return import.meta.env.PROD ? data.draft !== true : true;
+});
+
+const sortedGuides = allGuides.sort(
+  (a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf()
+);
+
+const categories = ['tech', 'finance', 'self-sufficiency', 'offline', 'communication', 'preparedness', 'content-creation', 'fitness', 'other'];
+---
+
+<JsonLd data={{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Guides",
+  "description": "Tech how-tos, self-sufficiency tips, and general reference.",
+  "url": "https://jasonbarnes.net/guides/",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": sortedGuides.map((entry, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `https://jasonbarnes.net/guides/${entry.id}/`,
+      "name": entry.data.title,
+    })),
+  },
+}} />
+
+<ListingLayout
+  title="Guides"
+  description="Tech how-tos, self-sufficiency tips, and general reference."
+  categories={categories}
+  baseUrl={`${base}guides/`}
+  breadcrumbs={[{ label: 'Guides' }]}
+>
+  {sortedGuides.map((guide) => (
+    <ContentCard
+      title={guide.data.title}
+      description={guide.data.description}
+      date={guide.data.publishedDate}
+      tags={guide.data.tags}
+      category={guide.data.category}
+      href={`${base}guides/${guide.id}/`}
+    />
+  ))}
+</ListingLayout>

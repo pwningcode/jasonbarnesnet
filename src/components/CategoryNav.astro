@@ -1,0 +1,36 @@
+---
+interface Props {
+  categories: string[];
+  activeCategory?: string;
+  baseUrl: string;
+}
+
+const { categories, activeCategory, baseUrl } = Astro.props;
+---
+
+<nav class="mb-8 flex flex-wrap gap-2" aria-label="Category filter">
+  <a
+    href={baseUrl}
+    class:list={[
+      'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+      !activeCategory
+        ? 'bg-violet-600 text-white dark:bg-violet-500 dark:text-obsidian-900'
+        : 'bg-obsidian-200 text-obsidian-600 hover:bg-obsidian-300 dark:bg-obsidian-700 dark:text-obsidian-300 dark:hover:bg-obsidian-600',
+    ]}
+  >
+    All
+  </a>
+  {categories.map((cat) => (
+    <a
+      href={`${baseUrl}?category=${cat}`}
+      class:list={[
+        'rounded-full px-4 py-1.5 text-sm font-medium transition-colors capitalize',
+        activeCategory === cat
+          ? 'bg-violet-600 text-white dark:bg-violet-500 dark:text-obsidian-900'
+          : 'bg-obsidian-200 text-obsidian-600 hover:bg-obsidian-300 dark:bg-obsidian-700 dark:text-obsidian-300 dark:hover:bg-obsidian-600',
+      ]}
+    >
+      {cat.replace(/-/g, ' ')}
+    </a>
+  ))}
+</nav>

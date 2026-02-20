@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ContentCard from '../../components/ContentCard.astro';
+
+const base = import.meta.env.BASE_URL;
+
+export async function getStaticPaths() {
+  const [recipes, hiking, garden, guides] = await Promise.all([
+    getCollection('recipes', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+    getCollection('hiking', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+    getCollection('garden', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+    getCollection('guides', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+  ]);
+
+  const collectionNames = ['recipes', 'hiking', 'garden', 'guides'] as const;
+  const collections = [recipes, hiking, garden, guides];
+
+  const tagMap = new Map<string, Array<{ entry: any; collection: string }>>();
+
+  collections.forEach((entries, i) => {
+    entries.forEach((entry) => {
+      entry.data.tags.forEach((tag: string) => {
+        if (!tagMap.has(tag)) tagMap.set(tag, []);
+        tagMap.get(tag)!.push({ entry, collection: collectionNames[i] });
+      });
+    });
+  });
+
+  return Array.from(tagMap.entries()).map(([tag, items]) => ({
+    params: { tag },
+    props: { tag, items },
+  }));
+}
+
+const { tag, items } = Astro.props;
+
+// Group by collection
+const grouped = new Map<string, typeof items>();
+items.forEach(({ entry, collection }: { entry: any; collection: string }) => {
+  if (!grouped.has(collection)) grouped.set(collection, []);
+  grouped.get(collection)!.push({ entry, collection });
+});
+
+const collectionLabels: Record<string, string> = {
+  recipes: 'Recipes',
+  hiking: 'Hiking',
+  garden: 'Garden',
+  guides: 'Guides',
+};
+
+function getCategory(entry: any, collection: string): string {
+  if (collection === 'hiking') return entry.data.difficulty || 'moderate';
+  return entry.data.category;
+}
+---
+
+<BaseLayout title={`Tag: ${tag}`}>
+  <Breadcrumbs items={[
+    { label: 'Tags', href: `${base}tags/` },
+    { label: tag },
+  ]} />
+
+  <header class="mb-8">
+    <h1 class="text-3xl font-bold text-obsidian-800 dark:text-obsidian-100 mb-2">
+      <span class="text-violet-500">#</span> {tag}
+    </h1>
+    <p class="text-obsidian-500 dark:text-obsidian-400">
+      {items.length} {items.length === 1 ? 'post' : 'posts'} tagged with "{tag}"
+    </p>
+  </header>
+
+  {Array.from(grouped.entries()).map(([collection, collectionItems]) => (
+    <section class="mb-10">
+      <h2 class="text-xl font-semibold text-obsidian-700 dark:text-obsidian-200 mb-4">
+        {collectionLabels[collection] || collection}
+      </h2>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {collectionItems.map(({ entry, collection: col }: { entry: any; collection: string }) => (
+          <ContentCard
+            title={entry.data.title}
+            description={entry.data.description}
+            date={entry.data.publishedDate}
+            tags={entry.data.tags}
+            category={getCategory(entry, col)}
+            href={`${base}${col}/${entry.id}/`}
+          />
+        ))}
+      </div>
+    </section>
+  ))}
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import JsonLd from './JsonLd.astro';
+
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://jasonbarnes.net/" },
+    ...items.map((item, i) => ({
+      "@type": "ListItem",
+      "position": i + 2,
+      "name": item.label,
+      ...(item.href ? { "item": `https://jasonbarnes.net${item.href}` } : {}),
+    })),
+  ],
+};
+---
+
+<JsonLd data={breadcrumbSchema} />
+
+<nav aria-label="Breadcrumb" class="mb-6 text-sm text-obsidian-500 dark:text-obsidian-400">
+  <ol class="flex flex-wrap items-center gap-1">
+    <li>
+      <a href={base} class="hover:text-primary transition-colors">Home</a>
+    </li>
+    {items.map((item, i) => (
+      <li class="flex items-center gap-1">
+        <span aria-hidden="true">/</span>
+        {item.href ? (
+          <a href={item.href} class="hover:text-primary transition-colors">
+            {item.label}
+          </a>
+        ) : (
+          <span class="text-obsidian-700 dark:text-obsidian-300">{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

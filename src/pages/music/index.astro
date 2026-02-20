@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import ListingLayout from '../../layouts/ListingLayout.astro';
+import ContentCard from '../../components/ContentCard.astro';
+import JsonLd from '../../components/JsonLd.astro';
+
+const base = import.meta.env.BASE_URL;
+
+const allMusic = await getCollection('music', ({ data }) => {
+  return import.meta.env.PROD ? data.draft !== true : true;
+});
+
+const sortedMusic = allMusic.sort(
+  (a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf()
+);
+
+const categories = ['technique', 'reference', 'performance', 'gear'];
+---
+
+<JsonLd data={{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Music",
+  "description": "Drumming patterns, practice guides, performance notes, and gear references.",
+  "url": "https://jasonbarnes.net/music/",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": sortedMusic.map((entry, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `https://jasonbarnes.net/music/${entry.id}/`,
+      "name": entry.data.title,
+    })),
+  },
+}} />
+
+<ListingLayout
+  title="Music"
+  description="Drumming patterns, practice guides, performance notes, and gear references."
+  categories={categories}
+  baseUrl={`${base}music/`}
+  breadcrumbs={[{ label: 'Music' }]}
+>
+  {sortedMusic.map((post) => (
+    <ContentCard
+      title={post.data.title}
+      description={post.data.description}
+      date={post.data.publishedDate}
+      tags={post.data.tags}
+      category={post.data.category}
+      href={`${base}music/${post.id}/`}
+    />
+  ))}
+</ListingLayout>

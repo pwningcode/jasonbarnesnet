@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-obsidian-50: #f8f8fc;
+  --color-obsidian-100: #eeeef5;
+  --color-obsidian-200: #dddde8;
+  --color-obsidian-300: #b8b8cc;
+  --color-obsidian-400: #8e8ea6;
+  --color-obsidian-500: #6c6c88;
+  --color-obsidian-600: #4e4e66;
+  --color-obsidian-700: #2e2e42;
+  --color-obsidian-800: #1e1e2e;
+  --color-obsidian-900: #151521;
+
+  --color-violet-50: #f5f0ff;
+  --color-violet-100: #ede5ff;
+  --color-violet-200: #d4c4fb;
+  --color-violet-300: #b49bef;
+  --color-violet-400: #9b7ae8;
+  --color-violet-500: #8b5cf6;
+  --color-violet-600: #7c3aed;
+  --color-violet-700: #6d28d9;
+  --color-violet-800: #5b21b6;
+  --color-violet-900: #4c1d95;
+
+  --color-iris-50: #eef2ff;
+  --color-iris-100: #e0e7ff;
+  --color-iris-200: #c7d2fe;
+  --color-iris-300: #a5b4fc;
+  --color-iris-400: #818cf8;
+  --color-iris-500: #6366f1;
+  --color-iris-600: #4f46e5;
+  --color-iris-700: #4338ca;
+  --color-iris-800: #2e2780;
+  --color-iris-900: #231c66;
+
+  --color-primary: var(--color-violet-500);
+  --color-primary-light: var(--color-violet-400);
+  --color-primary-dark: var(--color-violet-700);
+  --color-accent: var(--color-iris-500);
+  --color-accent-light: var(--color-iris-300);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-obsidian-50 text-obsidian-800 antialiased;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .dark body {
+    @apply bg-obsidian-800 text-obsidian-200;
+  }
+
+  ::selection {
+    @apply bg-violet-200 text-violet-900;
+  }
+
+  .dark ::selection {
+    @apply bg-violet-900 text-violet-100;
+  }
+
+  .dark ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .dark ::-webkit-scrollbar-track {
+    background: var(--color-obsidian-900);
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: var(--color-obsidian-600);
+    border-radius: 4px;
+  }
+
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-obsidian-500);
+  }
+}

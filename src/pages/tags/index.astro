@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+
+const base = import.meta.env.BASE_URL;
+
+const [recipes, hiking, garden, guides] = await Promise.all([
+  getCollection('recipes', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+  getCollection('hiking', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+  getCollection('garden', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+  getCollection('guides', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+]);
+
+const allEntries = [...recipes, ...hiking, ...garden, ...guides];
+
+const tagCounts = new Map<string, number>();
+allEntries.forEach((entry) => {
+  entry.data.tags.forEach((tag: string) => {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  });
+});
+
+const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+const maxCount = Math.max(...Array.from(tagCounts.values()));
+---
+
+<BaseLayout title="Tags">
+  <Breadcrumbs items={[{ label: 'Tags' }]} />
+
+  <header class="mb-8">
+    <h1 class="text-3xl font-bold text-obsidian-800 dark:text-obsidian-100 mb-2">
+      Tags
+    </h1>
+    <p class="text-obsidian-500 dark:text-obsidian-400">
+      Browse all content by tag. {sortedTags.length} tags across all collections.
+    </p>
+  </header>
+
+  <div class="flex flex-wrap gap-2">
+    {sortedTags.map(([tag, count]) => {
+      const scale = 0.75 + (count / maxCount) * 0.5;
+      return (
+        <a
+          href={`${base}tags/${tag}/`}
+          class="rounded-full bg-violet-50 px-3 py-1.5 font-medium text-violet-600 hover:bg-violet-100 dark:bg-violet-800/40 dark:text-violet-300 dark:hover:bg-violet-800/60 transition-colors"
+          style={`font-size: ${scale}rem;`}
+        >
+          {tag}
+          <span class="ml-1 text-violet-400 dark:text-violet-500">({count})</span>
+        </a>
+      );
+    })}
+  </div>
+</BaseLayout>

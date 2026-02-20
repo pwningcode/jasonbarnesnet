@@ -1,0 +1,142 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import TagList from '../components/TagList.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import ShareLinks from '../components/ShareLinks.astro';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface PrevNext {
+  id: string;
+  title: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  publishedDate: Date;
+  updatedDate?: Date;
+  category: string;
+  tags: string[];
+  headings: Heading[];
+  breadcrumbs: { label: string; href?: string }[];
+  prev?: PrevNext | null;
+  next?: PrevNext | null;
+  collectionBase: string;
+}
+
+const {
+  title,
+  description,
+  publishedDate,
+  updatedDate,
+  category,
+  tags,
+  headings,
+  breadcrumbs,
+  prev,
+  next,
+  collectionBase,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+const formattedPublished = publishedDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+const formattedUpdated = updatedDate?.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  publishedDate={publishedDate}
+  updatedDate={updatedDate}
+  tags={tags}
+>
+  <Breadcrumbs items={breadcrumbs} />
+
+  <div class="lg:grid lg:grid-cols-[1fr_220px] lg:gap-10">
+    <!-- Main content -->
+    <article class="min-w-0">
+      <!-- Header -->
+      <header class="mb-8">
+        <h1 class="text-3xl font-bold text-obsidian-800 dark:text-obsidian-100 mb-3">
+          {title}
+        </h1>
+        <div class="flex flex-wrap items-center gap-3 text-sm text-obsidian-500 dark:text-obsidian-400 mb-4">
+          <span class="rounded-full bg-iris-50 px-3 py-0.5 font-medium text-iris-600 capitalize dark:bg-iris-800 dark:text-iris-300">
+            {category.replace(/-/g, ' ')}
+          </span>
+          <time datetime={publishedDate.toISOString()}>
+            {formattedPublished}
+          </time>
+          {formattedUpdated && (
+            <span class="text-obsidian-400 dark:text-obsidian-500">
+              (updated {formattedUpdated})
+            </span>
+          )}
+        </div>
+        <TagList tags={tags} size="md" />
+      </header>
+
+      <!-- Metadata slot -->
+      <slot name="metadata" />
+
+      <!-- MDX content -->
+      <div class="prose dark:prose-invert max-w-none prose-headings:scroll-mt-20 prose-a:text-violet-500 dark:prose-a:text-violet-400 prose-a:no-underline hover:prose-a:underline prose-a:transition-colors prose-code:before:content-none prose-code:after:content-none">
+        <slot />
+      </div>
+
+      <!-- Share -->
+      <ShareLinks title={title} url={canonicalURL.href} />
+
+      <!-- Prev/Next navigation -->
+      <nav class="mt-12 flex justify-between gap-4 border-t border-obsidian-200 pt-6 dark:border-obsidian-700" aria-label="Previous and next posts">
+        {prev ? (
+          <a
+            href={`${base}${collectionBase}/${prev.id}/`}
+            class="group flex-1 text-left"
+          >
+            <span class="text-xs font-medium uppercase text-obsidian-400 dark:text-obsidian-500">Previous</span>
+            <p class="text-sm font-medium text-obsidian-600 group-hover:text-primary dark:text-obsidian-300 dark:group-hover:text-violet-400 transition-colors">
+              {prev.title}
+            </p>
+          </a>
+        ) : <div />}
+        {next ? (
+          <a
+            href={`${base}${collectionBase}/${next.id}/`}
+            class="group flex-1 text-right"
+          >
+            <span class="text-xs font-medium uppercase text-obsidian-400 dark:text-obsidian-500">Next</span>
+            <p class="text-sm font-medium text-obsidian-600 group-hover:text-primary dark:text-obsidian-300 dark:group-hover:text-violet-400 transition-colors">
+              {next.title}
+            </p>
+          </a>
+        ) : <div />}
+      </nav>
+    </article>
+
+    <!-- Sidebar TOC (desktop) -->
+    <aside class="hidden lg:block">
+      <div class="sticky top-20">
+        <TableOfContents headings={headings} />
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

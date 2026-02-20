@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import ListingLayout from '../../layouts/ListingLayout.astro';
+import ContentCard from '../../components/ContentCard.astro';
+import JsonLd from '../../components/JsonLd.astro';
+
+const base = import.meta.env.BASE_URL;
+
+const allHiking = await getCollection('hiking', ({ data }) => {
+  return import.meta.env.PROD ? data.draft !== true : true;
+});
+
+const sortedHiking = allHiking.sort(
+  (a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf()
+);
+
+const categories = ['easy', 'moderate', 'hard', 'strenuous'];
+---
+
+<JsonLd data={{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Hiking",
+  "description": "Trail reports, backpacking trips, and outdoor adventures.",
+  "url": "https://jasonbarnes.net/hiking/",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": sortedHiking.map((entry, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `https://jasonbarnes.net/hiking/${entry.id}/`,
+      "name": entry.data.title,
+    })),
+  },
+}} />
+
+<ListingLayout
+  title="Hiking"
+  description="Trail reports, backpacking trips, and outdoor adventures."
+  categories={categories}
+  baseUrl={`${base}hiking/`}
+  breadcrumbs={[{ label: 'Hiking' }]}
+>
+  {sortedHiking.map((entry) => (
+    <ContentCard
+      title={entry.data.title}
+      description={entry.data.description}
+      date={entry.data.publishedDate}
+      tags={entry.data.tags}
+      category={entry.data.difficulty || 'moderate'}
+      href={`${base}hiking/${entry.id}/`}
+    />
+  ))}
+</ListingLayout>

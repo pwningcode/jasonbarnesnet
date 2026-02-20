@@ -1,0 +1,137 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { parseDuration } from '../../utils/duration';
+
+export async function getStaticPaths() {
+  const recipes = await getCollection('recipes', ({ data }) => {
+    return import.meta.env.PROD ? data.draft !== true : true;
+  });
+
+  const sorted = recipes.sort(
+    (a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf()
+  );
+
+  return sorted.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: index < sorted.length - 1
+        ? { id: sorted[index + 1].id, title: sorted[index + 1].data.title }
+        : null,
+      next: index > 0
+        ? { id: sorted[index - 1].id, title: sorted[index - 1].data.title }
+        : null,
+    },
+  }));
+}
+
+const base = import.meta.env.BASE_URL;
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const { ingredients, prepTime, cookTime, yield: recipeYield, storage } = entry.data;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<JsonLd data={{
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": entry.data.title,
+  "description": entry.data.description,
+  "image": "https://jasonbarnes.net/og-default.png",
+  "datePublished": entry.data.publishedDate.toISOString(),
+  ...(entry.data.updatedDate ? { "dateModified": entry.data.updatedDate.toISOString() } : {}),
+  ...(prepTime ? { "prepTime": `PT${parseDuration(prepTime)}` } : {}),
+  ...(cookTime ? { "cookTime": `PT${parseDuration(cookTime)}` } : {}),
+  ...(recipeYield ? { "recipeYield": recipeYield } : {}),
+  "recipeCategory": entry.data.category,
+  "keywords": entry.data.tags.join(", "),
+  ...(ingredients ? {
+    "recipeIngredient": ingredients.map((i: { amount: string; item: string; notes?: string }) =>
+      `${i.amount} ${i.item}${i.notes ? ` (${i.notes})` : ''}`)
+  } : {}),
+  "author": { "@type": "Person", "name": "Jason Barnes" },
+  "mainEntityOfPage": canonicalURL.href,
+}} />
+
+<ArticleLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  publishedDate={entry.data.publishedDate}
+  updatedDate={entry.data.updatedDate}
+  category={entry.data.category}
+  tags={entry.data.tags}
+  headings={headings}
+  breadcrumbs={[
+    { label: 'Recipes', href: `${base}recipes/` },
+    { label: entry.data.title },
+  ]}
+  prev={prev}
+  next={next}
+  collectionBase="recipes"
+>
+  <div slot="metadata">
+    {(prepTime || cookTime || recipeYield) && (
+      <div class="mb-6 flex flex-wrap gap-4 rounded-lg border border-obsidian-200 bg-obsidian-100 p-4 text-sm dark:border-obsidian-700 dark:bg-obsidian-800/50">
+        {prepTime && (
+          <div>
+            <span class="block text-xs font-medium uppercase text-obsidian-400 dark:text-obsidian-500">Prep</span>
+            <span class="font-medium text-obsidian-700 dark:text-obsidian-300">{prepTime}</span>
+          </div>
+        )}
+        {cookTime && (
+          <div>
+            <span class="block text-xs font-medium uppercase text-obsidian-400 dark:text-obsidian-500">Cook</span>
+            <span class="font-medium text-obsidian-700 dark:text-obsidian-300">{cookTime}</span>
+          </div>
+        )}
+        {recipeYield && (
+          <div>
+            <span class="block text-xs font-medium uppercase text-obsidian-400 dark:text-obsidian-500">Yield</span>
+            <span class="font-medium text-obsidian-700 dark:text-obsidian-300">{recipeYield}</span>
+          </div>
+        )}
+      </div>
+    )}
+
+    {storage && (
+      <div class="mb-6 flex flex-wrap gap-4 rounded-lg border border-obsidian-200 bg-obsidian-100 p-4 text-sm dark:border-obsidian-700 dark:bg-obsidian-800/50">
+        <div>
+          <span class="block text-xs font-medium uppercase text-obsidian-400 dark:text-obsidian-500">Keeps</span>
+          <span class="font-medium text-obsidian-700 dark:text-obsidian-300">{storage.duration}</span>
+        </div>
+        <div>
+          <span class="block text-xs font-medium uppercase text-obsidian-400 dark:text-obsidian-500">Storage</span>
+          <span class="font-medium capitalize text-obsidian-700 dark:text-obsidian-300">{storage.method}</span>
+        </div>
+        {storage.notes && (
+          <div>
+            <span class="block text-xs font-medium uppercase text-obsidian-400 dark:text-obsidian-500">Notes</span>
+            <span class="font-medium text-obsidian-700 dark:text-obsidian-300">{storage.notes}</span>
+          </div>
+        )}
+      </div>
+    )}
+
+    {ingredients && ingredients.length > 0 && (
+      <div class="mb-6 rounded-lg border border-obsidian-200 bg-obsidian-100 p-4 dark:border-obsidian-700 dark:bg-obsidian-800/50">
+        <h2 class="mb-3 text-lg font-semibold text-obsidian-800 dark:text-obsidian-100">Ingredients</h2>
+        <ul class="space-y-1.5">
+          {ingredients.map((ing) => (
+            <li class="flex gap-2 text-sm">
+              <span class="font-medium text-obsidian-700 dark:text-obsidian-300 whitespace-nowrap">{ing.amount}</span>
+              <span class="text-obsidian-500 dark:text-obsidian-400">
+                {ing.item}
+                {ing.notes && <span class="text-obsidian-400 dark:text-obsidian-500"> — {ing.notes}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+
+  <Content />
+</ArticleLayout>

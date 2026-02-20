@@ -1,0 +1,43 @@
+---
+import TagList from './TagList.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  tags: string[];
+  category: string;
+  href: string;
+}
+
+const { title, description, date, tags, category, href } = Astro.props;
+
+const formattedDate = date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+---
+
+<article class="group rounded-xl bg-white p-5 shadow-sm transition hover:shadow-md dark:bg-obsidian-700/50">
+  <div class="mb-3 flex items-center gap-2 text-xs text-obsidian-500 dark:text-obsidian-400">
+    <span class="rounded-full bg-iris-50 px-2.5 py-0.5 font-medium text-iris-600 capitalize dark:bg-iris-800 dark:text-iris-300">
+      {category.replace(/-/g, ' ')}
+    </span>
+    <time datetime={date.toISOString()}>
+      {formattedDate}
+    </time>
+  </div>
+  <h3 class="mb-2 text-lg font-semibold">
+    <a
+      href={href}
+      class="text-obsidian-800 group-hover:text-primary dark:text-obsidian-100 dark:group-hover:text-violet-400 transition-colors"
+    >
+      {title}
+    </a>
+  </h3>
+  <p class="mb-4 text-sm text-obsidian-500 line-clamp-2 dark:text-obsidian-400">
+    {description}
+  </p>
+  <TagList tags={tags} />
+</article>
