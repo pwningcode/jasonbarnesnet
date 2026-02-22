@@ -2,7 +2,7 @@
 
 A personal knowledge base built with [Astro](https://astro.build) — recipes, trail reports, gardening notes, and how-to guides.
 
-Deployed at: https://pwningcode.github.io/
+Deployed at: https://jasonbarnes.net
 
 ## Quick Start
 

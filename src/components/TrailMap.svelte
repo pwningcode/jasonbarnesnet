@@ -1,10 +1,63 @@
 <script>
   import { onMount } from 'svelte';
 
-  let { gpxFile = '' } = $props();
+  let { gpxFile = '', gpxFiles = [] } = $props();
   let mapContainer = $state(null);
   let loading = $state(true);
   let error = $state('');
+
+  const TRACK_COLORS = ['#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#3b82f6', '#ec4899'];
+
+  async function loadGpxTrack(L, map, url, color) {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to load GPX file: ${response.status}`);
+    }
+
+    const gpxText = await response.text();
+    const parser = new DOMParser();
+    const gpxDoc = parser.parseFromString(gpxText, 'text/xml');
+
+    // Extract track name for popup
+    const trackName = gpxDoc.querySelector('trk > name')?.textContent || '';
+
+    // Extract track points
+    const trkpts = gpxDoc.querySelectorAll('trkpt');
+    const coords = Array.from(trkpts).map((pt) => [
+      parseFloat(pt.getAttribute('lat')),
+      parseFloat(pt.getAttribute('lon')),
+    ]);
+
+    let polyline = null;
+    if (coords.length > 0) {
+      polyline = L.polyline(coords, {
+        color,
+        weight: 4,
+        opacity: 0.85,
+      }).addTo(map);
+
+      if (trackName) {
+        polyline.bindPopup(`<strong>${trackName}</strong>`);
+      }
+    }
+
+    // Extract and render waypoints
+    const wpts = gpxDoc.querySelectorAll('wpt');
+    wpts.forEach((wpt) => {
+      const lat = parseFloat(wpt.getAttribute('lat'));
+      const lon = parseFloat(wpt.getAttribute('lon'));
+      const name = wpt.querySelector('name')?.textContent || 'Waypoint';
+      const ele = wpt.querySelector('ele')?.textContent;
+
+      L.marker([lat, lon])
+        .addTo(map)
+        .bindPopup(
+          `<strong>${name}</strong>${ele ? `<br>Elevation: ${Math.round(parseFloat(ele))}m` : ''}`
+        );
+    });
+
+    return polyline;
+  }
 
   onMount(async () => {
     try {
@@ -25,46 +78,27 @@
         maxZoom: 19,
       }).addTo(map);
 
-      // Fetch and parse GPX
-      const response = await fetch(gpxFile);
-      if (!response.ok) {
-        throw new Error(`Failed to load GPX file: ${response.status}`);
+      // Determine which files to load
+      const files = gpxFiles.length > 0 ? gpxFiles : gpxFile ? [gpxFile] : [];
+
+      if (files.length === 0) {
+        throw new Error('No GPX file(s) provided');
       }
 
-      const gpxText = await response.text();
-      const parser = new DOMParser();
-      const gpxDoc = parser.parseFromString(gpxText, 'text/xml');
+      const bounds = L.latLngBounds();
+      const polylines = await Promise.all(
+        files.map((file, i) => loadGpxTrack(L, map, file, TRACK_COLORS[i % TRACK_COLORS.length]))
+      );
 
-      // Extract track points
-      const trkpts = gpxDoc.querySelectorAll('trkpt');
-      const coords = Array.from(trkpts).map((pt) => [
-        parseFloat(pt.getAttribute('lat')),
-        parseFloat(pt.getAttribute('lon')),
-      ]);
-
-      if (coords.length > 0) {
-        const polyline = L.polyline(coords, {
-          color: '#8b5cf6',
-          weight: 4,
-          opacity: 0.85,
-        }).addTo(map);
-        map.fitBounds(polyline.getBounds(), { padding: [30, 30] });
-      }
-
-      // Extract and render waypoints
-      const wpts = gpxDoc.querySelectorAll('wpt');
-      wpts.forEach((wpt) => {
-        const lat = parseFloat(wpt.getAttribute('lat'));
-        const lon = parseFloat(wpt.getAttribute('lon'));
-        const name = wpt.querySelector('name')?.textContent || 'Waypoint';
-        const ele = wpt.querySelector('ele')?.textContent;
-
-        L.marker([lat, lon])
-          .addTo(map)
-          .bindPopup(
-            `<strong>${name}</strong>${ele ? `<br>Elevation: ${Math.round(parseFloat(ele))}m` : ''}`
-          );
+      polylines.forEach((polyline) => {
+        if (polyline) {
+          bounds.extend(polyline.getBounds());
+        }
       });
+
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [30, 30] });
+      }
 
       loading = false;
     } catch (e) {

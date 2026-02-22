@@ -1,13 +1,15 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
+import { SITE } from '../consts';
 import type { APIContext } from 'astro';
 
 export async function GET(context: APIContext) {
-  const [recipes, hiking, garden, guides] = await Promise.all([
+  const [recipes, hiking, garden, guides, music] = await Promise.all([
     getCollection('recipes', ({ data }) => data.draft !== true),
     getCollection('hiking', ({ data }) => data.draft !== true),
     getCollection('garden', ({ data }) => data.draft !== true),
     getCollection('guides', ({ data }) => data.draft !== true),
+    getCollection('music', ({ data }) => data.draft !== true),
   ]);
 
   const allEntries = [
@@ -15,11 +17,12 @@ export async function GET(context: APIContext) {
     ...hiking.map((e) => ({ ...e, _collection: 'hiking' })),
     ...garden.map((e) => ({ ...e, _collection: 'garden' })),
     ...guides.map((e) => ({ ...e, _collection: 'guides' })),
+    ...music.map((e) => ({ ...e, _collection: 'music' })),
   ].sort((a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf());
 
   return rss({
-    title: "Jason's Field Notes",
-    description: 'A personal knowledge base covering recipes, hiking, gardening, and guides.',
+    title: SITE.name,
+    description: SITE.description,
     site: context.site!,
     items: allEntries.map((entry) => ({
       title: entry.data.title,
@@ -28,6 +31,6 @@ export async function GET(context: APIContext) {
       link: `/${entry._collection}/${entry.id}/`,
       categories: entry.data.tags,
     })),
-    customData: '<language>en-us</language>',
+    customData: `<language>${SITE.language}</language>`,
   });
 }

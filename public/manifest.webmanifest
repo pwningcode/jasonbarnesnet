@@ -1,7 +1,7 @@
 {
   "name": "Jason's Field Notes — Personal Knowledge Base",
   "short_name": "Field Notes",
-  "description": "A personal knowledge base covering recipes, hiking, gardening, and guides.",
+  "description": "A personal knowledge base — recipes, trail reports, gardening notes, and how-to guides.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

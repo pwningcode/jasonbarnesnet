@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+---
+
+<BaseLayout
+  title="About"
+  description="Why Jason's Field Notes exists — a personal reference for cooking from scratch, growing food, getting outside, and doing more for myself."
+>
+  <article class="prose dark:prose-invert mx-auto max-w-3xl py-8 prose-a:text-violet-500 dark:prose-a:text-violet-400 prose-a:no-underline hover:prose-a:underline prose-a:transition-colors">
+    <h1>About This Site</h1>
+
+    <p class="lead text-lg text-obsidian-600 dark:text-obsidian-300">
+      {SITE.tagline}
+    </p>
+
+    <h2>Why This Exists</h2>
+
+    <p>
+      This site is my personal reference — a place to organize what I'm planning and what I've learned.
+    </p>
+
+    <p>
+      I figured if I'm going to document all this anyway, I might as well put it
+      somewhere others can use it too.
+    </p>
+
+    <h2>What You'll Find</h2>
+
+    <ul>
+      <li>
+        <a href="/recipes/">Recipes</a> — Alternatives to processed food, soap,
+        household products, and preservation techniques
+      </li>
+      <li>
+        <a href="/hiking/">Hiking</a> — Trail reports with GPS data, backpacking
+        trips, and outdoor adventures
+      </li>
+      <li>
+        <a href="/garden/">Garden</a> — Growing guides, soil tips, and seasonal
+        planning
+      </li>
+      <li>
+        <a href="/guides/">Guides</a> — Tech how-tos, self-sufficiency, and
+        general reference
+      </li>
+      <li>
+        <a href="/music/">Music</a> — Drumming patterns, practice guides, and
+        performance notes
+      </li>
+    </ul>
+
+    <hr />
+
+    <p class="text-sm text-obsidian-400 dark:text-obsidian-500">
+      Built by {SITE.author.name}. If something here was useful to you, that's
+      the whole point.
+    </p>
+  </article>
+</BaseLayout>

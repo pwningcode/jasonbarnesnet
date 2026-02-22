@@ -3,7 +3,6 @@ import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import TagList from '../components/TagList.astro';
 import TableOfContents from '../components/TableOfContents.astro';
-import ShareLinks from '../components/ShareLinks.astro';
 
 interface Heading {
   depth: number;
@@ -45,7 +44,6 @@ const {
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const formattedPublished = publishedDate.toLocaleDateString('en-US', {
   year: 'numeric',
@@ -101,9 +99,6 @@ const formattedUpdated = updatedDate?.toLocaleDateString('en-US', {
       <div class="prose dark:prose-invert max-w-none prose-headings:scroll-mt-20 prose-a:text-violet-500 dark:prose-a:text-violet-400 prose-a:no-underline hover:prose-a:underline prose-a:transition-colors prose-code:before:content-none prose-code:after:content-none">
         <slot />
       </div>
-
-      <!-- Share -->
-      <ShareLinks title={title} url={canonicalURL.href} />
 
       <!-- Prev/Next navigation -->
       <nav class="mt-12 flex justify-between gap-4 border-t border-obsidian-200 pt-6 dark:border-obsidian-700" aria-label="Previous and next posts">

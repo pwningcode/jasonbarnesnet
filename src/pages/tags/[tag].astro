@@ -7,15 +7,16 @@ import ContentCard from '../../components/ContentCard.astro';
 const base = import.meta.env.BASE_URL;
 
 export async function getStaticPaths() {
-  const [recipes, hiking, garden, guides] = await Promise.all([
+  const [recipes, hiking, garden, guides, music] = await Promise.all([
     getCollection('recipes', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
     getCollection('hiking', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
     getCollection('garden', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
     getCollection('guides', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+    getCollection('music', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
   ]);
 
-  const collectionNames = ['recipes', 'hiking', 'garden', 'guides'] as const;
-  const collections = [recipes, hiking, garden, guides];
+  const collectionNames = ['recipes', 'hiking', 'garden', 'guides', 'music'] as const;
+  const collections = [recipes, hiking, garden, guides, music];
 
   const tagMap = new Map<string, Array<{ entry: any; collection: string }>>();
 
@@ -48,6 +49,7 @@ const collectionLabels: Record<string, string> = {
   hiking: 'Hiking',
   garden: 'Garden',
   guides: 'Guides',
+  music: 'Music',
 };
 
 function getCategory(entry: any, collection: string): string {

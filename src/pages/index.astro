@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
 import ContentCard from '../components/ContentCard.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import TagList from '../components/TagList.astro';
@@ -73,10 +74,10 @@ const collectionCards = [
   <!-- Hero -->
   <section class="py-12 text-center">
     <h1 class="text-4xl font-bold text-obsidian-800 dark:text-obsidian-100 mb-4">
-      Jason's Field Notes
+      {SITE.name}
     </h1>
     <p class="text-lg text-obsidian-500 dark:text-obsidian-400 max-w-2xl mx-auto">
-      A personal knowledge base — recipes, trail reports, gardening notes, and how-to guides.
+      {SITE.tagline}
     </p>
   </section>
 

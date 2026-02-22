@@ -5,14 +5,15 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 
 const base = import.meta.env.BASE_URL;
 
-const [recipes, hiking, garden, guides] = await Promise.all([
+const [recipes, hiking, garden, guides, music] = await Promise.all([
   getCollection('recipes', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
   getCollection('hiking', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
   getCollection('garden', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
   getCollection('guides', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
+  getCollection('music', ({ data }) => import.meta.env.PROD ? data.draft !== true : true),
 ]);
 
-const allEntries = [...recipes, ...hiking, ...garden, ...guides];
+const allEntries = [...recipes, ...hiking, ...garden, ...guides, ...music];
 
 const tagCounts = new Map<string, number>();
 allEntries.forEach((entry) => {
