@@ -156,7 +156,19 @@ const navLinks = [
     <!-- Header -->
     <header transition:persist class="sticky top-0 z-40 border-b border-obsidian-200 bg-obsidian-50/95 backdrop-blur supports-[backdrop-filter]:bg-obsidian-50/80 dark:border-obsidian-700 dark:bg-obsidian-800/95 dark:supports-[backdrop-filter]:bg-obsidian-800/80">
       <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <a href={base} class="text-lg font-bold text-violet-600 dark:text-violet-400 hover:text-violet-500 dark:hover:text-violet-300 transition-colors">
+        <a href={base} class="flex items-center gap-2 text-lg font-bold text-violet-600 dark:text-violet-400 hover:text-violet-500 dark:hover:text-violet-300 transition-colors">
+          <svg width="24" height="24" class="shrink-0" viewBox="0 0 100 100" aria-hidden="true">
+            <g transform="rotate(45, 50, 50)">
+              <path d="M50 5 Q0 50, 50 95 Q100 50, 50 5Z" fill="currentColor"/>
+              <line x1="50" y1="15" x2="50" y2="85" stroke="rgba(255,255,255,0.7)" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M50 32 Q42 27, 34 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M50 32 Q58 27, 66 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M50 50 Q40 44, 28 43" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M50 50 Q60 44, 72 43" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M50 68 Q42 64, 35 63" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M50 68 Q58 64, 65 63" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+          </svg>
           {SITE.name}
         </a>
 

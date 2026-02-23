@@ -1,3 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <text y="0.9em" font-size="80">🌿</text>
+  <g transform="rotate(45, 50, 50)">
+    <!-- Leaf body -->
+    <path d="M50 5 Q0 50, 50 95 Q100 50, 50 5Z" fill="#8b5cf6"/>
+    <!-- Central vein -->
+    <line x1="50" y1="15" x2="50" y2="85" stroke="rgba(255,255,255,0.7)" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Side veins -->
+    <path d="M50 32 Q42 27, 34 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M50 32 Q58 27, 66 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M50 50 Q40 44, 28 43" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M50 50 Q60 44, 72 43" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M50 68 Q42 64, 35 63" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M50 68 Q58 64, 65 63" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
 </svg>
