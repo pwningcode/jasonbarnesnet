@@ -9,19 +9,17 @@ const recipes = defineCollection({
       description: z.string(),
       category: z.enum(['food', 'soap-detergent', 'household', 'preservation']),
       tags: z.array(z.string()),
+      series: z.string().optional(),
+      subcategory: z.string().optional(),
       prepTime: z.string().optional(),
+      mixTime: z.string().optional(),
       cookTime: z.string().optional(),
+      cureTime: z.string().optional(),
       yield: z.string().optional(),
       storage: z
         .object({
           duration: z.string(),
-          method: z.enum([
-            'room temperature',
-            'refrigerated',
-            'frozen',
-            'cool and dry',
-            'airtight',
-          ]),
+          method: z.string(),
           notes: z.string().optional(),
         })
         .optional(),
@@ -38,6 +36,25 @@ const recipes = defineCollection({
       updatedDate: z.coerce.date().optional(),
       draft: z.boolean().default(false),
       image: image().optional(),
+    }),
+});
+
+const series = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/series' }),
+  schema: () =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      collection: z.string(),
+      subcategories: z.array(
+        z.object({
+          key: z.string(),
+          label: z.string(),
+        })
+      ),
+      publishedDate: z.coerce.date(),
+      updatedDate: z.coerce.date().optional(),
+      draft: z.boolean().default(false),
     }),
 });
 
@@ -138,4 +155,4 @@ const music = defineCollection({
     }),
 });
 
-export const collections = { recipes, hiking, garden, guides, music };
+export const collections = { recipes, hiking, garden, guides, music, series };

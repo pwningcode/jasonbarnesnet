@@ -1,0 +1,154 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import RecipeCard from '../../../components/RecipeCard.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+
+export async function getStaticPaths() {
+  const allSeries = await getCollection('series', ({ data }) => {
+    return import.meta.env.PROD ? data.draft !== true : true;
+  });
+
+  return allSeries.map((entry) => ({
+    params: { series: entry.id },
+    props: { entry },
+  }));
+}
+
+const base = import.meta.env.BASE_URL;
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+// Get all recipes in this series
+const collectionName = entry.data.collection as 'recipes';
+const allRecipes = await getCollection(collectionName, ({ data }) => {
+  const matchesSeries = data.series === entry.id;
+  const notDraft = import.meta.env.PROD ? data.draft !== true : true;
+  return matchesSeries && notDraft;
+});
+
+// Group recipes by subcategory in the order defined by the series
+const subcategories = entry.data.subcategories;
+const grouped = subcategories.map((sub) => ({
+  ...sub,
+  recipes: allRecipes
+    .filter((r) => r.data.subcategory === sub.key)
+    .sort((a, b) => a.data.title.localeCompare(b.data.title)),
+}));
+
+// Catch any recipes in the series that don't match a defined subcategory
+const assignedKeys = new Set(subcategories.map((s) => s.key));
+const ungrouped = allRecipes.filter(
+  (r) => !r.data.subcategory || !assignedKeys.has(r.data.subcategory)
+);
+
+const totalRecipes = allRecipes.length;
+---
+
+<JsonLd data={{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": entry.data.title,
+  "description": entry.data.description,
+  "url": `https://jasonbarnes.net/recipes/${entry.id}/`,
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": allRecipes.map((recipe, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `https://jasonbarnes.net/recipes/${recipe.id}/`,
+      "name": recipe.data.title,
+    })),
+  },
+}} />
+
+<BaseLayout title={entry.data.title} description={entry.data.description}>
+  <Breadcrumbs items={[
+    { label: 'Recipes', href: `${base}recipes/` },
+    { label: entry.data.title },
+  ]} />
+
+  <!-- Series header -->
+  <header class="mb-8">
+    <h1 class="text-3xl font-bold text-obsidian-800 dark:text-obsidian-100 mb-2">
+      {entry.data.title}
+    </h1>
+    <p class="text-obsidian-500 dark:text-obsidian-400 mb-3">
+      {entry.data.description}
+    </p>
+    {totalRecipes > 0 && (
+      <p class="text-sm text-obsidian-400 dark:text-obsidian-500">
+        {totalRecipes} {totalRecipes === 1 ? 'recipe' : 'recipes'} in this collection
+      </p>
+    )}
+  </header>
+
+  <!-- Series body content (MDX) -->
+  <div class="prose dark:prose-invert max-w-none mb-12 prose-headings:scroll-mt-20 prose-a:text-violet-500 dark:prose-a:text-violet-400 prose-a:no-underline hover:prose-a:underline prose-a:transition-colors prose-code:before:content-none prose-code:after:content-none">
+    <Content />
+  </div>
+
+  <!-- Grouped recipes -->
+  {totalRecipes > 0 && (
+    <div class="border-t border-obsidian-200 dark:border-obsidian-700 pt-10">
+      <h2 class="text-2xl font-bold text-obsidian-800 dark:text-obsidian-100 mb-8">
+        Recipes
+      </h2>
+
+      {grouped.map((group) => group.recipes.length > 0 && (
+        <section class="mb-10">
+          <h3 class="text-lg font-semibold text-obsidian-700 dark:text-obsidian-200 mb-4 flex items-center gap-2">
+            <span class="inline-block h-1 w-6 rounded-full bg-violet-500" aria-hidden="true"></span>
+            {group.label}
+          </h3>
+          <div class="grid gap-6 sm:grid-cols-2">
+            {group.recipes.map((recipe) => (
+              <RecipeCard
+                title={recipe.data.title}
+                description={recipe.data.description}
+                date={recipe.data.publishedDate}
+                tags={recipe.data.tags}
+                category={recipe.data.category}
+                href={`${base}recipes/${recipe.id}/`}
+                prepTime={recipe.data.prepTime || recipe.data.mixTime}
+                cookTime={recipe.data.cookTime}
+                yield={recipe.data.yield}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {ungrouped.length > 0 && (
+        <section class="mb-10">
+          <h3 class="text-lg font-semibold text-obsidian-700 dark:text-obsidian-200 mb-4 flex items-center gap-2">
+            <span class="inline-block h-1 w-6 rounded-full bg-violet-500" aria-hidden="true"></span>
+            Other
+          </h3>
+          <div class="grid gap-6 sm:grid-cols-2">
+            {ungrouped.map((recipe) => (
+              <RecipeCard
+                title={recipe.data.title}
+                description={recipe.data.description}
+                date={recipe.data.publishedDate}
+                tags={recipe.data.tags}
+                category={recipe.data.category}
+                href={`${base}recipes/${recipe.id}/`}
+                prepTime={recipe.data.prepTime || recipe.data.mixTime}
+                cookTime={recipe.data.cookTime}
+                yield={recipe.data.yield}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  )}
+
+  {totalRecipes === 0 && (
+    <div class="rounded-lg border border-dashed border-obsidian-300 dark:border-obsidian-600 p-8 text-center text-obsidian-400 dark:text-obsidian-500">
+      <p>Recipes coming soon. Check back!</p>
+    </div>
+  )}
+</BaseLayout>
