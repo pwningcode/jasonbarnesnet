@@ -296,15 +296,37 @@ const navLinks = [
         document.getElementById('mobile-menu')?.classList.toggle('hidden');
       }
 
+      function closeMobileMenu() {
+        document.getElementById('mobile-menu')?.classList.add('hidden');
+      }
+
+      function handleOutsideClick(e) {
+        var menu = document.getElementById('mobile-menu');
+        var button = document.getElementById('mobile-menu-button');
+        if (menu && !menu.classList.contains('hidden') &&
+            !menu.contains(e.target) && !button.contains(e.target)) {
+          closeMobileMenu();
+        }
+      }
+
       function initListeners() {
         // Remove old listeners to prevent stacking on persisted elements
         document.getElementById('theme-toggle')?.removeEventListener('click', toggleTheme);
         document.getElementById('theme-toggle-mobile')?.removeEventListener('click', toggleTheme);
         document.getElementById('mobile-menu-button')?.removeEventListener('click', toggleMobileMenu);
+        document.removeEventListener('click', handleOutsideClick);
 
         document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
         document.getElementById('theme-toggle-mobile')?.addEventListener('click', toggleTheme);
         document.getElementById('mobile-menu-button')?.addEventListener('click', toggleMobileMenu);
+        document.addEventListener('click', handleOutsideClick);
+
+        // Close menu when a nav link is clicked
+        var menuLinks = document.querySelectorAll('#mobile-menu a');
+        menuLinks.forEach(function(link) {
+          link.removeEventListener('click', closeMobileMenu);
+          link.addEventListener('click', closeMobileMenu);
+        });
       }
 
       document.addEventListener('astro:page-load', initListeners);
